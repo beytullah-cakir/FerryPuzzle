@@ -10,6 +10,16 @@ public class LevelLoader : MonoBehaviour
 
     void Start()
     {
+        if (!level || !grid || !passengerPrefab)
+        {
+            Debug.LogError("LevelLoader: assign level, passengerPrefab and grid in the Inspector.", this);
+            return;
+        }
+        if (level.cells == null || level.cells.Length != level.rows * level.cols)
+        {
+            Debug.LogError($"LevelLoader: level '{level.name}' has {level.cells?.Length ?? 0} cells, expected {level.rows * level.cols}.", this);
+            return;
+        }
         if (level.rows != grid.Rows || level.cols != grid.Cols)
         {
             Debug.LogError($"LevelLoader: level '{level.name}' is {level.rows}x{level.cols} but the ferry grid is {grid.Rows}x{grid.Cols}.", this);

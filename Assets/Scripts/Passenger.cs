@@ -56,6 +56,11 @@ public class Passenger : MonoBehaviour
     public void ChechForward()
     {
         if (isMove) return; // already walking off; it no longer occupies the grid
+        if (grid == null)
+        {
+            Debug.LogWarning("Passenger was not spawned by LevelLoader; remove hand-placed passengers from the scene.", this);
+            return;
+        }
         // Same rule the level generator uses, so a level that validates in the editor plays the same.
         if (grid.IsPathClear(row, col))
         {
