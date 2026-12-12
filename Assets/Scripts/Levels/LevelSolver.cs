@@ -16,6 +16,15 @@ namespace FerryPuzzle.Levels
         }
     }
 
+    public struct GenerateResult
+    {
+        public Direction[] Cells;
+        public int Placed;
+        public int Depth;
+        public int Seed;       // the seed that produced this result, for reproducing it
+        public bool MetTarget; // false: fewer passengers than asked or depth outside the range
+    }
+
     // Pure puzzle rules, shared by the editor generator and the runtime tap check.
     // Cells are indexed r * cols + c; r = 0 is the closed top end, r = rows - 1 the screen bottom.
     public static class LevelSolver
@@ -59,5 +68,62 @@ namespace FerryPuzzle.Levels
             for (int i = 0; i < grid.Length; i++) if (grid[i] != Direction.None) stuck.Add(i);
             return new SolveResult(stuck.Count == 0, depth, stuck);
         }
+
+        static readonly Direction[] ExitDirections = { Direction.Down, Direction.Left, Direction.Right };
+
+        // Reverse placement: each passenger is added only if its path is clear at that moment,
+        // so tapping them in reverse placement order always works. Every result is solvable.
+        public static GenerateResult Generate(int rows, int cols, int passengerCount, int minDepth, int maxDepth,
+            int seed, int maxAttempts = 200)
+        {
+            GenerateResult best = default;
+            bool hasBest = false;
+            var candidates = new List<(int cell, Direction dir)>();
+
+            for (int a = 0; a < maxAttempts; a++)
+            {
+                var rng = new System.Random(seed + a);
+                var cells = new Direction[rows * cols];
+                int placed = 0;
+                while (placed < passengerCount)
+                {
+                    candidates.Clear();
+                    for (int i = 0; i < cells.Length; i++)
+                    {
+                        if (cells[i] != Direction.None) continue;
+                        foreach (var d in ExitDirections)
+                        {
+                            cells[i] = d;
+                            if (IsPathClear(cells, rows, cols, i / cols, i % cols)) candidates.Add((i, d));
+                        }
+                        cells[i] = Direction.None;
+                    }
+                    if (candidates.Count == 0) break;
+                    var pick = candidates[rng.Next(candidates.Count)];
+                    cells[pick.cell] = pick.dir;
+                    placed++;
+                }
+
+                var solved = Solve(cells, rows, cols);
+                if (!solved.Solvable) throw new System.InvalidOperationException("Generator produced a locked level.");
+
+                var result = new GenerateResult
+                {
+                    Cells = cells, Placed = placed, Depth = solved.Depth, Seed = seed + a,
+                    MetTarget = placed == passengerCount && solved.Depth >= minDepth && solved.Depth <= maxDepth
+                };
+                if (result.MetTarget) return result;
+                if (!hasBest || IsBetter(result, best, minDepth, maxDepth)) { best = result; hasBest = true; }
+            }
+            return best;
+        }
+
+        static bool IsBetter(GenerateResult x, GenerateResult y, int minDepth, int maxDepth)
+        {
+            if (x.Placed != y.Placed) return x.Placed > y.Placed;
+            return DepthMiss(x.Depth, minDepth, maxDepth) < DepthMiss(y.Depth, minDepth, maxDepth);
+        }
+
+        static int DepthMiss(int depth, int min, int max) => depth < min ? min - depth : depth > max ? depth - max : 0;
     }
 }

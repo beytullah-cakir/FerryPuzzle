@@ -71,5 +71,48 @@ namespace FerryPuzzle.Levels.Tests
             LevelSolver.Solve(g, Rows, Cols);
             CollectionAssert.AreEqual(before, g);
         }
+
+        [Test]
+        public void Generate_HundredSeeds_AllSolvableWithCount()
+        {
+            for (int seed = 0; seed < 100; seed++)
+            {
+                var gen = LevelSolver.Generate(Rows, Cols, 16, 1, 99, seed);
+                var res = LevelSolver.Solve(gen.Cells, Rows, Cols);
+                Assert.AreEqual(16, gen.Placed, $"seed {seed}");
+                Assert.AreEqual(16, gen.Cells.Count(d => d != Direction.None), $"seed {seed}");
+                Assert.IsTrue(res.Solvable, $"seed {seed}");
+                Assert.AreEqual(res.Depth, gen.Depth, $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void Generate_SameSeed_SameResult()
+        {
+            var a = LevelSolver.Generate(Rows, Cols, 16, 1, 99, 42);
+            var b = LevelSolver.Generate(Rows, Cols, 16, 1, 99, 42);
+            CollectionAssert.AreEqual(a.Cells, b.Cells);
+        }
+
+        [Test]
+        public void Generate_CellsSizedToGrid()
+        {
+            Assert.AreEqual(Rows * Cols, LevelSolver.Generate(Rows, Cols, 10, 1, 99, 3).Cells.Length);
+        }
+
+        [Test]
+        public void Generate_ImpossibleCount_TerminatesFlagged()
+        {
+            var gen = LevelSolver.Generate(Rows, Cols, 32, 1, 99, 7, maxAttempts: 20);
+            Assert.IsTrue(LevelSolver.Solve(gen.Cells, Rows, Cols).Solvable);
+            if (gen.Placed < 32) Assert.IsFalse(gen.MetTarget);
+        }
+
+        [Test]
+        public void Generate_DepthTarget_RespectedWhenMet()
+        {
+            var gen = LevelSolver.Generate(Rows, Cols, 12, 3, 5, 1);
+            if (gen.MetTarget) Assert.That(gen.Depth, Is.InRange(3, 5));
+        }
     }
 }
