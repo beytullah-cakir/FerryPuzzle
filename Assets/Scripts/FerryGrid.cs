@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using FerryPuzzle.Levels;
+using UnityEngine;
+using UnityEngine.Events;
+
+// Logical deck grid. Cell centers come from "Slot_r_c" empties authored in Ferry.blend,
+// so passengers always line up with the modelled tiles.
+// r = 0 is the end facing Iskele_Ust; c = 0 is the side facing Iskele_Sol.
+public class FerryGrid : MonoBehaviour
+{
+    public int Rows { get; private set; }
+    public int Cols { get; private set; }
+
+    // Fired once when the last passenger leaves the deck.
+    public UnityEvent OnCleared;
+
+    Transform[,] slots;
+    GameObject[,] occupants;
+    Direction[] cells; // mirror of occupants' directions, index r * Cols + c, for LevelSolver
+    int occupiedCount;
+
+    void Awake()
+    {
+        var found = new List<(int r, int c, Transform t)>();
+        foreach (var t in GetComponentsInChildren<Transform>(true))
+        {
+            var p = t.name.Split('_');
+            if (p.Length == 3 && p[0] == "Slot" && int.TryParse(p[1], out int r) && int.TryParse(p[2], out int c))
+            {
+                found.Add((r, c, t));
+                Rows = Mathf.Max(Rows, r + 1);
+                Cols = Mathf.Max(Cols, c + 1);
+            }
+        }
+
+        slots = new Transform[Rows, Cols];
+        occupants = new GameObject[Rows, Cols];
+        cells = new Direction[Rows * Cols];
+        foreach (var (r, c, t) in found) slots[r, c] = t;
+
+//        Debug.Assert(found.Count > 0, "FerryGrid: no Slot_r_c children found. Reimport Ferry.blend.", this);
+        Debug.Assert(found.Count == Rows * Cols, $"FerryGrid: {found.Count} slots for a {Rows}x{Cols} grid.", this);
+    }
+
+    public bool InBounds(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Cols;
+
+    public bool IsFree(int r, int c) => InBounds(r, c) && occupants[r, c] == null;
+
+    public GameObject Get(int r, int c) => InBounds(r, c) ? occupants[r, c] : null;
+
+    public Vector3 CellCenter(int r, int c) => slots[r, c].position;
+
+    // World vector from slot (0,0) to slot (dr,dc); CellStep(1,0) points to screen bottom, CellStep(0,1) to the right.
+    public Vector3 CellStep(int dr, int dc) => slots[dr, dc].position - slots[0, 0].position;
+
+    public bool IsPathClear(int r, int c) => InBounds(r, c) && LevelSolver.IsPathClear(cells, Rows, Cols, r, c);
+
+    public bool Place(GameObject passenger, int r, int c, Direction dir)
+    {
+        if (!IsFree(r, c) || dir == Direction.None) return false;
+        occupants[r, c] = passenger;
+        cells[r * Cols + c] = dir;
+        occupiedCount++;
+        // Position only: slot axes follow Blender's Z-up, so the passenger keeps its own rotation.
+        passenger.transform.position = slots[r, c].position;
+        passenger.transform.SetParent(slots[r, c], true);
+        return true;
+    }
+
+    public GameObject Remove(int r, int c)
+    {
+        var p = Get(r, c);
+        if (p == null) return null;
+        occupants[r, c] = null;
+        cells[r * Cols + c] = Direction.None;
+        if (--occupiedCount == 0) OnCleared?.Invoke();
+        return p;
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.cyan;
+        foreach (var t in GetComponentsInChildren<Transform>())
+            if (t.name.StartsWith("Slot_")) Gizmos.DrawWireCube(t.position, Vector3.one * 0.3f);
+    }
+}
