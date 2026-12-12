@@ -116,3 +116,9 @@ InitTestScene*.unity*
 # Blender auto-backups
 *.blend1
 *.blend1.meta
+
+# Asset Store packages (license forbids public redistribution)
+/Assets/300Mind/
+/Assets/300Mind.meta
+/Assets/UnrealtechnologDev AS Publisher/
+/Assets/UnrealtechnologDev AS Publisher.meta
