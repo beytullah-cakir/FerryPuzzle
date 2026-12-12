@@ -109,6 +109,18 @@ namespace FerryPuzzle.Levels.Tests
         }
 
         [Test]
+        public void Generate_HighComplexity_ReachesDeepLevels()
+        {
+            for (int seed = 0; seed < 10; seed++)
+            {
+                var gen = LevelSolver.Generate(Rows, Cols, 16, 7, 99, seed, complexity: 1f);
+                Assert.IsTrue(gen.MetTarget, $"seed {seed}: depth {gen.Depth}");
+                Assert.GreaterOrEqual(gen.Depth, 7, $"seed {seed}");
+                Assert.IsTrue(LevelSolver.Solve(gen.Cells, Rows, Cols).Solvable, $"seed {seed}");
+            }
+        }
+
+        [Test]
         public void Generate_DepthTarget_RespectedWhenMet()
         {
             var gen = LevelSolver.Generate(Rows, Cols, 12, 3, 5, 1);

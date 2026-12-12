@@ -5,7 +5,7 @@ using UnityEngine.Events;
 
 // Logical deck grid. Cell centers come from "Slot_r_c" empties authored in Ferry.blend,
 // so passengers always line up with the modelled tiles.
-// r = 0 is the end facing Iskele_Ust; c = 0 is the side facing Iskele_Sol.
+// Logical r = 0 is the screen top (closed end), r = Rows - 1 the screen bottom; c = 0 is the side facing Iskele_Sol.
 public class FerryGrid : MonoBehaviour
 {
     public int Rows { get; private set; }
@@ -36,7 +36,9 @@ public class FerryGrid : MonoBehaviour
         slots = new Transform[Rows, Cols];
         occupants = new GameObject[Rows, Cols];
         cells = new Direction[Rows * Cols];
-        foreach (var (r, c, t) in found) slots[r, c] = t;
+        // Blender's Slot_0_* row sits at the screen bottom in the game camera, so flip rows:
+        // logical row 0 is the screen top (closed end) and Direction.Down heads to the screen bottom.
+        foreach (var (r, c, t) in found) slots[Rows - 1 - r, c] = t;
 
 //        Debug.Assert(found.Count > 0, "FerryGrid: no Slot_r_c children found. Reimport Ferry.blend.", this);
         Debug.Assert(found.Count == Rows * Cols, $"FerryGrid: {found.Count} slots for a {Rows}x{Cols} grid.", this);

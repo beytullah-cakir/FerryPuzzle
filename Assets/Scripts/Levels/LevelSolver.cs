@@ -73,8 +73,10 @@ namespace FerryPuzzle.Levels
 
         // Reverse placement: each passenger is added only if its path is clear at that moment,
         // so tapping them in reverse placement order always works. Every result is solvable.
+        // complexity (0..1): chance that each placement picks the move that deepens the dependency chain most
+        // instead of a random one. Higher values give deeper levels (more forced ordering).
         public static GenerateResult Generate(int rows, int cols, int passengerCount, int minDepth, int maxDepth,
-            int seed, int maxAttempts = 200)
+            int seed, int maxAttempts = 200, float complexity = 0f)
         {
             GenerateResult best = default;
             bool hasBest = false;
@@ -99,7 +101,9 @@ namespace FerryPuzzle.Levels
                         cells[i] = Direction.None;
                     }
                     if (candidates.Count == 0) break;
-                    var pick = candidates[rng.Next(candidates.Count)];
+                    var pick = rng.NextDouble() < complexity
+                        ? DeepestCandidate(cells, rows, cols, candidates, rng)
+                        : candidates[rng.Next(candidates.Count)];
                     cells[pick.cell] = pick.dir;
                     placed++;
                 }
@@ -114,6 +118,23 @@ namespace FerryPuzzle.Levels
                 };
                 if (result.MetTarget) return result;
                 if (!hasBest || IsBetter(result, best, minDepth, maxDepth)) { best = result; hasBest = true; }
+            }
+            return best;
+        }
+
+        // Candidate whose placement gives the largest Solve depth; ties broken at random.
+        static (int cell, Direction dir) DeepestCandidate(Direction[] cells, int rows, int cols,
+            List<(int cell, Direction dir)> candidates, System.Random rng)
+        {
+            int bestDepth = -1, ties = 0;
+            (int cell, Direction dir) best = candidates[0];
+            foreach (var cand in candidates)
+            {
+                cells[cand.cell] = cand.dir;
+                int depth = Solve(cells, rows, cols).Depth;
+                cells[cand.cell] = Direction.None;
+                if (depth > bestDepth) { bestDepth = depth; best = cand; ties = 1; }
+                else if (depth == bestDepth && rng.Next(++ties) == 0) best = cand; // reservoir pick among ties
             }
             return best;
         }

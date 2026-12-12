@@ -10,6 +10,7 @@ namespace FerryPuzzle.Levels.Editor
         int minDepth = 1;
         int maxDepth = 99;
         int seed; // 0 = random
+        float complexity = 0.8f;
         string generateWarning;
 
         static readonly string[] Labels = { "", "↓", "←", "→" };
@@ -78,14 +79,19 @@ namespace FerryPuzzle.Levels.Editor
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Generate", EditorStyles.boldLabel);
             passengerCount = EditorGUILayout.IntSlider("Passengers", passengerCount, 1, level.rows * level.cols);
-            minDepth = EditorGUILayout.IntField("Min Depth", minDepth);
+            complexity = EditorGUILayout.Slider(
+                new GUIContent("Complexity", "0 = random placement, 1 = always build the longest dependency chain"),
+                complexity, 0f, 1f);
+            minDepth = EditorGUILayout.IntField(
+                new GUIContent("Min Depth", "Taps that must happen in order; raise for harder levels (6-10 is hard)"), minDepth);
             maxDepth = EditorGUILayout.IntField("Max Depth", maxDepth);
             seed = EditorGUILayout.IntField("Seed (0 = random)", seed);
 
             if (GUILayout.Button("Generate"))
             {
                 int s = seed != 0 ? seed : System.Environment.TickCount;
-                var gen = LevelSolver.Generate(level.rows, level.cols, passengerCount, minDepth, maxDepth, s);
+                var gen = LevelSolver.Generate(level.rows, level.cols, passengerCount, minDepth, maxDepth, s,
+                    complexity: complexity);
                 Undo.RecordObject(level, "Generate Level");
                 level.cells = gen.Cells;
                 EditorUtility.SetDirty(level);
