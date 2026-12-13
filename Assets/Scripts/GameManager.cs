@@ -27,7 +27,7 @@ public class GameManager : MonoBehaviour
             {
                 if (hit.collider.CompareTag(targetTag))
                 {
-                    Passenger pass = hit.collider.GetComponent<Passenger>();
+                    Pipeline pass = hit.collider.GetComponent<Pipeline>();
                     pass.ChechForward();
                 }
                 

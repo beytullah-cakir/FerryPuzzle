@@ -30,6 +30,34 @@ namespace FerryPuzzle.Levels.Tests
         }
 
         [Test]
+        public void Up_BlockedByCellAbove_ClearOtherwise()
+        {
+            var g = Empty();
+            Set(g, 5, 2, Direction.Up);
+            Assert.IsTrue(LevelSolver.IsPathClear(g, Rows, Cols, 5, 2));
+            Set(g, 1, 2, Direction.Left);
+            Assert.IsFalse(LevelSolver.IsPathClear(g, Rows, Cols, 5, 2));
+        }
+
+        [Test]
+        public void UpDownFacingPair_IsLocked()
+        {
+            var g = Empty();
+            Set(g, 3, 1, Direction.Down);
+            Set(g, 4, 1, Direction.Up);
+            Assert.IsFalse(LevelSolver.Solve(g, Rows, Cols).Solvable);
+        }
+
+        [Test]
+        public void Generate_UsesAllFourDirections()
+        {
+            var seen = new System.Collections.Generic.HashSet<Direction>();
+            for (int seed = 0; seed < 20; seed++)
+                foreach (var d in LevelSolver.Generate(Rows, Cols, 16, 1, 99, seed).Cells) seen.Add(d);
+            CollectionAssert.IsSupersetOf(seen, new[] { Direction.Up, Direction.Down, Direction.Left, Direction.Right });
+        }
+
+        [Test]
         public void Right_ClearToEdge()
         {
             var g = Empty();

@@ -1,18 +1,19 @@
 using FerryPuzzle.Levels;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // Spawns the passengers of a LevelData onto the ferry's deck grid.
 public class LevelLoader : MonoBehaviour
 {
     public LevelData level;
-    public Passenger passengerPrefab;
+    [FormerlySerializedAs("passengerPrefab")] public Pipeline pipelinePrefab;
     public FerryGrid grid;
 
     void Start()
     {
-        if (!level || !grid || !passengerPrefab)
+        if (!level || !grid || !pipelinePrefab)
         {
-            Debug.LogError("LevelLoader: assign level, passengerPrefab and grid in the Inspector.", this);
+            Debug.LogError("LevelLoader: assign level, pipelinePrefab and grid in the Inspector.", this);
             return;
         }
         if (level.cells == null || level.cells.Length != level.rows * level.cols)
@@ -43,8 +44,14 @@ public class LevelLoader : MonoBehaviour
                 var dir = level.Get(r, c);
                 if (dir == Direction.None) continue;
 
-                var p = Instantiate(passengerPrefab);
-                Vector3 facing = dir == Direction.Down ? down : dir == Direction.Right ? right : -right;
+                var p = Instantiate(pipelinePrefab);
+                Vector3 facing = dir switch
+                {
+                    Direction.Down => down,
+                    Direction.Up => -down,
+                    Direction.Right => right,
+                    _ => -right,
+                };
                 p.transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
                 grid.Place(p.gameObject, r, c, dir);
                 p.Init(grid, r, c, dir);

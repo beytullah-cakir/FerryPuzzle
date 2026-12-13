@@ -26,7 +26,7 @@ namespace FerryPuzzle.Levels
     }
 
     // Pure puzzle rules, shared by the editor generator and the runtime tap check.
-    // Cells are indexed r * cols + c; r = 0 is the closed top end, r = rows - 1 the screen bottom.
+    // Cells are indexed r * cols + c; r = 0 is the screen top, r = rows - 1 the screen bottom.
     public static class LevelSolver
     {
         public static bool IsPathClear(Direction[] cells, int rows, int cols, int r, int c)
@@ -38,6 +38,9 @@ namespace FerryPuzzle.Levels
                     return true;
                 case Direction.Left:
                     for (int j = c - 1; j >= 0; j--) if (cells[r * cols + j] != Direction.None) return false;
+                    return true;
+                case Direction.Up:
+                    for (int i = r - 1; i >= 0; i--) if (cells[i * cols + c] != Direction.None) return false;
                     return true;
                 case Direction.Right:
                     for (int j = c + 1; j < cols; j++) if (cells[r * cols + j] != Direction.None) return false;
@@ -69,7 +72,7 @@ namespace FerryPuzzle.Levels
             return new SolveResult(stuck.Count == 0, depth, stuck);
         }
 
-        static readonly Direction[] ExitDirections = { Direction.Down, Direction.Left, Direction.Right };
+        static readonly Direction[] ExitDirections = { Direction.Down, Direction.Left, Direction.Right, Direction.Up };
 
         // Reverse placement: each passenger is added only if its path is clear at that moment,
         // so tapping them in reverse placement order always works. Every result is solvable.

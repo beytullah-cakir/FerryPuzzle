@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FerryPuzzle.Levels
 {
-    // One puzzle layout. Cells are indexed r * cols + c, row 0 at the closed top end.
+    // One puzzle layout. Cells are indexed r * cols + c, row 0 at the screen top.
     [CreateAssetMenu(menuName = "FerryPuzzle/Level")]
     public class LevelData : ScriptableObject
     {

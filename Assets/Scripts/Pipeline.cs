@@ -3,7 +3,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 [RequireComponent(typeof(CinemachineImpulseSource))]
-public class Passenger : MonoBehaviour
+public class Pipeline : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public float moveSpeed = 5f;
@@ -13,7 +13,6 @@ public class Passenger : MonoBehaviour
     public float distance = 100f;
 
     public LayerMask hitLayers;
-    private Animator anm;
     private CinemachineImpulseSource impulse;
 
     public int layerIndex = 7;
@@ -23,7 +22,7 @@ public class Passenger : MonoBehaviour
     private FerryGrid grid;
     private int row, col;
 
-    public static Passenger Instance;
+    public static Pipeline Instance;
 
     void Awake()
     {
@@ -33,7 +32,6 @@ public class Passenger : MonoBehaviour
 
     void Start()
     {
-        anm = gameObject.GetComponent<Animator>();
         impulse = GetComponent<CinemachineImpulseSource>(); // tuned in the Inspector
 
     }
@@ -58,7 +56,7 @@ public class Passenger : MonoBehaviour
         if (isMove) return; // already walking off; it no longer occupies the grid
         if (grid == null)
         {
-            Debug.LogWarning("Passenger was not spawned by LevelLoader; remove hand-placed passengers from the scene.", this);
+            Debug.LogWarning("Pipeline was not spawned by LevelLoader; remove hand-placed pipelines from the scene.", this);
             return;
         }
         // Same rule the level generator uses, so a level that validates in the editor plays the same.
@@ -78,7 +76,6 @@ public class Passenger : MonoBehaviour
     {
         if (!isMove) return;
         transform.Translate(Vector3.forward * moveSpeed * Time.deltaTime);
-        anm.SetBool("Walk", true);
     }
 
     void OnTriggerEnter(Collider other)

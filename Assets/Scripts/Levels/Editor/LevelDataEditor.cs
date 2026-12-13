@@ -13,7 +13,7 @@ namespace FerryPuzzle.Levels.Editor
         float complexity = 0.8f;
         string generateWarning;
 
-        static readonly string[] Labels = { "", "↓", "←", "→" };
+        static readonly string[] Labels = { "", "↓", "←", "→", "↑" };
 
         public override void OnInspectorGUI()
         {
@@ -41,7 +41,7 @@ namespace FerryPuzzle.Levels.Editor
         void DrawGrid(LevelData level, SolveResult result)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Deck (top = closed end, ↓ = screen bottom)", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Grid (top row = screen top)", EditorStyles.boldLabel);
             var oldBg = GUI.backgroundColor;
             for (int r = 0; r < level.rows; r++)
             {
