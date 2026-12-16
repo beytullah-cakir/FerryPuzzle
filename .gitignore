@@ -122,3 +122,7 @@ InitTestScene*.unity*
 /Assets/300Mind.meta
 /Assets/UnrealtechnologDev AS Publisher/
 /Assets/UnrealtechnologDev AS Publisher.meta
+
+# Third-party confetti VFX pack
+/Assets/Procedural Confetti Celebration Effects/
+/Assets/Procedural Confetti Celebration Effects.meta

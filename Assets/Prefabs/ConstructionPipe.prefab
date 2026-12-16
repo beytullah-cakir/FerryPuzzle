@@ -131,12 +131,12 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -76
   m_TargetDisplay: 0
 --- !u!114 &5743329508754630119
 MonoBehaviour:
@@ -226,6 +226,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b872a335f1b042109348a3cb3e0dee0e, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 02ce758651874932867d2223d8add653, type: 2}
     - target: {fileID: 919132149155446097, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
       propertyPath: m_Name
       value: ConstructionPipe
@@ -330,14 +338,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
   ImpulseDefinition:
     ImpulseChannel: 1
-    ImpulseShape: 2
+    ImpulseShape: 4
     CustomImpulseShape:
       serializedVersion: 2
       m_Curve: []
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    ImpulseDuration: 0.2
+    ImpulseDuration: 0.1
     ImpulseType: 0
     DissipationRate: 0.25
     RawSignal: {fileID: 0}
@@ -368,7 +376,7 @@ MonoBehaviour:
     DissipationMode: 2
     DissipationDistance: 100
     PropagationSpeed: 343
-  DefaultVelocity: {x: 0, y: -1, z: 0}
+  DefaultVelocity: {x: -1, y: 0, z: 0}
 --- !u!114 &7923597773955541326
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -381,10 +389,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78330a221e677054e9913c0c2158f4c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Passenger
-  moveSpeed: 5
+  moveSpeed: 10
   startPoint: {fileID: 3746591364514164269}
   distance: 100
   hitLayers:
     serializedVersion: 2
     m_Bits: 64
   layerIndex: 7
+  blockedSfx: {fileID: 8300000, guid: e95bbcad8446d67429ba2aa11242f734, type: 3}
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
+  flashDuration: 0.4
