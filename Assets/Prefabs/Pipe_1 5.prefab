@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2730171421257187900, guid: 6cddfa0f647740440b08ec29750f0740, type: 3}
+  m_Sprite: {fileID: -2164913806932984524, guid: f86214211de4a054a9e106c4ffa4d147, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -233,10 +233,14 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 02ce758651874932867d2223d8add653, type: 2}
+      objectReference: {fileID: 2100000, guid: 3226693e490f467b9e34a5da83577728, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3226693e490f467b9e34a5da83577728, type: 2}
     - target: {fileID: 919132149155446097, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
       propertyPath: m_Name
-      value: ConstructionPipe
+      value: Pipe_1 5
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 8cfb3b17e3c8e1e46aa99362b263b995, type: 3}
       propertyPath: m_Layer
