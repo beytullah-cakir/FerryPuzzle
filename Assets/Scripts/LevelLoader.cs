@@ -1,14 +1,13 @@
 using FerryPuzzle.Levels;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Serialization;
 
 // Spawns the pipes of the current level onto the grid. All levels share one scene:
 // Clearing the grid advances the index; reloading this scene (NextLevel or Play from the menu) builds the next layout.
 public class LevelLoader : MonoBehaviour
 {
     public LevelData[] levels; // played in this order; level-1 first
-    [FormerlySerializedAs("passengerPrefab")] public Pipeline pipelinePrefab;
+    public Pipeline[] pipelinePrefabs; // each row gets one of these, picked at random per level
     public FerryGrid grid;
 
     static int current; // survives scene reloads, starts at 0 each time the game starts
@@ -36,9 +35,23 @@ public class LevelLoader : MonoBehaviour
         SceneTransition.Load(SceneManager.GetActiveScene().buildIndex);
     }
 
+    // Shuffles the prefab list and gives each row a different one. With fewer prefabs than rows they repeat.
+    Pipeline[] PickRowPrefabs(int rows)
+    {
+        var pool = (Pipeline[])pipelinePrefabs.Clone();
+        for (int i = pool.Length - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (pool[i], pool[j]) = (pool[j], pool[i]);
+        }
+        var picked = new Pipeline[rows];
+        for (int r = 0; r < rows; r++) picked[r] = pool[r % pool.Length];
+        return picked;
+    }
+
     void Start()
     {
-        if (levels == null || levels.Length == 0 || !grid || !pipelinePrefab)
+        if (levels == null || levels.Length == 0 || !grid || pipelinePrefabs == null || pipelinePrefabs.Length == 0)
         {
             return;
         }
@@ -63,6 +76,8 @@ public class LevelLoader : MonoBehaviour
             var stuck = string.Join(", ", check.StuckCells.ConvertAll(i => $"({i / level.cols},{i % level.cols})"));
         }
 
+        var rowPrefabs = PickRowPrefabs(level.rows);
+
         Vector3 down = grid.CellStep(1, 0).normalized;
         Vector3 right = grid.CellStep(0, 1).normalized;
 
@@ -73,7 +88,7 @@ public class LevelLoader : MonoBehaviour
                 var dir = level.Get(r, c);
                 if (dir == Direction.None) continue;
 
-                var p = Instantiate(pipelinePrefab);
+                var p = Instantiate(rowPrefabs[r]);
                 Vector3 facing = dir switch
                 {
                     Direction.Down => down,
