@@ -58,6 +58,42 @@ namespace FerryPuzzle.Levels.Tests
         }
 
         [Test]
+        public void Opposite_FlipsEveryDirection()
+        {
+            Assert.AreEqual(Direction.Up, LevelSolver.Opposite(Direction.Down));
+            Assert.AreEqual(Direction.Down, LevelSolver.Opposite(Direction.Up));
+            Assert.AreEqual(Direction.Right, LevelSolver.Opposite(Direction.Left));
+            Assert.AreEqual(Direction.Left, LevelSolver.Opposite(Direction.Right));
+            Assert.AreEqual(Direction.None, LevelSolver.Opposite(Direction.None));
+        }
+
+        [Test]
+        public void CanFlip_RefusesFlipThatLocksLevel_AndLeavesGridUntouched()
+        {
+            var g = Empty();
+            Set(g, 2, 0, Direction.Up);   // clear on its own
+            Set(g, 5, 0, Direction.Up);   // waits for (2,0)
+            // Flipping (2,0) to Down makes it face (5,0): both stuck forever.
+            Assert.IsFalse(LevelSolver.CanFlip(g, Rows, Cols, 2, 0));
+            Assert.AreEqual(Direction.Up, g[2 * Cols + 0]);
+            // Flipping (5,0) to Down just sends it out the bottom.
+            Assert.IsTrue(LevelSolver.CanFlip(g, Rows, Cols, 5, 0));
+            Assert.IsFalse(LevelSolver.CanFlip(g, Rows, Cols, 3, 3)); // empty cell
+        }
+
+        [Test]
+        public void FindClear_ReturnsAMovablePiece_OrMinusOne()
+        {
+            var g = Empty();
+            Assert.AreEqual(-1, LevelSolver.FindClear(g, Rows, Cols));
+            Set(g, 1, 0, Direction.Down);
+            Set(g, 4, 0, Direction.Up);   // the two face each other: locked
+            Assert.AreEqual(-1, LevelSolver.FindClear(g, Rows, Cols));
+            Set(g, 6, 2, Direction.Right);
+            Assert.AreEqual(6 * Cols + 2, LevelSolver.FindClear(g, Rows, Cols));
+        }
+
+        [Test]
         public void FirstBlocker_IsNearestInPath()
         {
             var g = Empty();

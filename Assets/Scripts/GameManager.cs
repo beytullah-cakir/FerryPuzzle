@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,9 +18,20 @@ public class GameManager : MonoBehaviour
 
     // Level shown to the player: 1 for level-1, 2 for level-2, ...
     public int LevelNumber => LevelLoader.CurrentLevel;
+
+    public List<PowersUp> powersUps = new();
     void Start()
     {
         Instance = this;
+        ChechkPowers();
+    }
+
+    void ChechkPowers()
+    {
+        foreach (var item in powersUps)
+        {
+            if (item.unlockLevel <= LevelNumber) Destroy(item.destroyObject);
+        }
     }
 
     public void HealthControl()
@@ -47,10 +60,18 @@ public class GameManager : MonoBehaviour
                 if (hit.collider.CompareTag(targetTag))
                 {
                     Pipeline pass = hit.collider.GetComponent<Pipeline>();
-                    pass.ChechForward();
+                    if (PowerUps.Instance == null || !PowerUps.Instance.TryApply(pass)) pass.ChechForward();
                 }
 
             }
         }
     }
+}
+[Serializable]
+public class PowersUp
+{
+    public GameObject destroyObject;
+
+    public int unlockLevel;
+
 }

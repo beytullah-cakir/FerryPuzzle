@@ -25,9 +25,12 @@ public class Pipeline : MonoBehaviour
     Coroutine flashing;
 
     private bool isMove;
+    private bool lifted; // taken by the crane
 
     private FerryGrid grid;
     private int row, col;
+    public int Row => row;
+    public int Col => col;
 
     public static Pipeline Instance;
 
@@ -60,7 +63,7 @@ public class Pipeline : MonoBehaviour
 
     public void ChechForward()
     {
-        if (isMove) return; // already walking off; it no longer occupies the grid
+        if (isMove || lifted) return; // already leaving; it no longer occupies the grid
         if (grid == null)
         {
             Debug.LogWarning("Pipeline was not spawned by LevelLoader; remove hand-placed pipelines from the scene.", this);
@@ -106,6 +109,37 @@ public class Pipeline : MonoBehaviour
        // foreach (var r in renderers) r.SetPropertyBlock(null);
         UIManager.Instance.vignette.SetActive(false);
         flashing = null;
+    }
+
+    // Hint: tints every renderer for a while; a property block leaves the shared materials untouched.
+    public void Highlight(Color color, float duration) => StartCoroutine(HighlightRoutine(color, duration));
+
+    IEnumerator HighlightRoutine(Color color, float duration)
+    {
+        var renderers = GetComponentsInChildren<Renderer>();
+        var block = new MaterialPropertyBlock();
+        block.SetColor(BaseColorId, color);
+        foreach (var r in renderers) r.SetPropertyBlock(block);
+        yield return new WaitForSeconds(duration);
+        foreach (var r in renderers) if (r) r.SetPropertyBlock(null);
+    }
+
+    // Crane: leaves the grid at once, whatever is in front; the Crane rig carries it away.
+    public bool TakeFromGrid()
+    {
+        if (isMove || lifted || grid == null) return false;
+        lifted = true;
+        grid.Remove(row, col);
+        return true;
+    }
+
+    // Wrench: turns the pipe around, only if that keeps the level solvable.
+    public bool TurnAround()
+    {
+        if (isMove || lifted || grid == null || !grid.CanFlip(row, col)) return false;
+        grid.Flip(row, col);
+        transform.Rotate(0f, 180f, 0f, Space.World);
+        return true;
     }
 
     private void Move()

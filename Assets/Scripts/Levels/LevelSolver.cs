@@ -49,6 +49,33 @@ namespace FerryPuzzle.Levels
             return -1;
         }
 
+        public static Direction Opposite(Direction d) => d switch
+        {
+            Direction.Down => Direction.Up,
+            Direction.Up => Direction.Down,
+            Direction.Left => Direction.Right,
+            Direction.Right => Direction.Left,
+            _ => Direction.None,
+        };
+
+        // True if turning the piece at (r, c) around keeps the level solvable. Does not modify cells.
+        public static bool CanFlip(Direction[] cells, int rows, int cols, int r, int c)
+        {
+            int i = r * cols + c;
+            if (cells[i] == Direction.None) return false;
+            var copy = (Direction[])cells.Clone();
+            copy[i] = Opposite(copy[i]);
+            return Solve(copy, rows, cols).Solvable;
+        }
+
+        // Index of a piece that can leave right now, or -1.
+        public static int FindClear(Direction[] cells, int rows, int cols)
+        {
+            for (int i = 0; i < cells.Length; i++)
+                if (IsPathClear(cells, rows, cols, i / cols, i % cols)) return i;
+            return -1;
+        }
+
         // Leaving never blocks anyone, so removing every free passenger round by round is complete:
         // if this clears the deck, any order of valid taps does too.
         public static SolveResult Solve(Direction[] cells, int rows, int cols)
