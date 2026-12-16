@@ -1,29 +1,59 @@
 using FerryPuzzle.Levels;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
-// Spawns the passengers of a LevelData onto the ferry's deck grid.
+// Spawns the pipes of the current level onto the grid. All levels share one scene:
+// Clearing the grid advances the index; reloading this scene (NextLevel or Play from the menu) builds the next layout.
 public class LevelLoader : MonoBehaviour
 {
-    public LevelData level;
+    public LevelData[] levels; // played in this order; level-1 first
     [FormerlySerializedAs("passengerPrefab")] public Pipeline pipelinePrefab;
     public FerryGrid grid;
 
+    static int current; // survives scene reloads, starts at 0 each time the game starts
+
+    public static int CurrentLevel => current + 1; // 1-based, for the UI
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnGameStart() => current = 0; // also when Enter Play Mode skips domain reload
+
+    bool completed;
+
+    // Runs when the grid is cleared, so progress counts however the player leaves the scene.
+    // After the last level it starts again from the first.
+    public void CompleteLevel()
+    {
+        if (completed) return; // once per level, even if NextLevel is also pressed
+        completed = true;
+        current = (current + 1) % levels.Length;
+    }
+
+    // For the "next level" button: reloads this scene with the next layout.
+    public void NextLevel()
+    {
+        CompleteLevel();
+        SceneTransition.Load(SceneManager.GetActiveScene().buildIndex);
+    }
+
     void Start()
     {
-        if (!level || !grid || !pipelinePrefab)
+        if (levels == null || levels.Length == 0 || !grid || !pipelinePrefab)
         {
-            Debug.LogError("LevelLoader: assign level, pipelinePrefab and grid in the Inspector.", this);
+            return;
+        }
+        grid.OnCleared.AddListener(CompleteLevel);
+        var level = levels[current];
+        if (!level)
+        {
             return;
         }
         if (level.cells == null || level.cells.Length != level.rows * level.cols)
         {
-            Debug.LogError($"LevelLoader: level '{level.name}' has {level.cells?.Length ?? 0} cells, expected {level.rows * level.cols}.", this);
             return;
         }
         if (level.rows != grid.Rows || level.cols != grid.Cols)
         {
-            Debug.LogError($"LevelLoader: level '{level.name}' is {level.rows}x{level.cols} but the ferry grid is {grid.Rows}x{grid.Cols}.", this);
             return;
         }
 
@@ -31,7 +61,6 @@ public class LevelLoader : MonoBehaviour
         if (!check.Solvable)
         {
             var stuck = string.Join(", ", check.StuckCells.ConvertAll(i => $"({i / level.cols},{i % level.cols})"));
-            Debug.LogError($"LevelLoader: level '{level.name}' is LOCKED. Stuck cells: {stuck}", this);
         }
 
         Vector3 down = grid.CellStep(1, 0).normalized;
@@ -54,7 +83,7 @@ public class LevelLoader : MonoBehaviour
                 };
                 p.transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
                 grid.Place(p.gameObject, r, c, dir);
-                p.Init(grid, r, c, dir);
+                p.Init(grid, r, c);
             }
         }
     }

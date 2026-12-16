@@ -7,9 +7,28 @@ public class GameManager : MonoBehaviour
 
     public string targetTag = "Player";
     public float maxDistance = 100f;
+
+    public GameObject gameOverUI;
+
+    [SerializeField] private int health = 3;
+
+    public static GameManager Instance;
+
+    // Level shown to the player: 1 for level-1, 2 for level-2, ...
+    public int LevelNumber => LevelLoader.CurrentLevel;
     void Start()
     {
-        
+        Instance = this;
+    }
+
+    public void HealthControl()
+    {
+        health--;
+        if (health <= 0)
+        {
+            gameOverUI.SetActive(true);
+        }
+
     }
 
     // Update is called once per frame
@@ -30,7 +49,7 @@ public class GameManager : MonoBehaviour
                     Pipeline pass = hit.collider.GetComponent<Pipeline>();
                     pass.ChechForward();
                 }
-                
+
             }
         }
     }
