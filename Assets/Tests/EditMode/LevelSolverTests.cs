@@ -58,6 +58,28 @@ namespace FerryPuzzle.Levels.Tests
         }
 
         [Test]
+        public void FirstBlocker_IsNearestInPath()
+        {
+            var g = Empty();
+            Set(g, 1, 0, Direction.Down);
+            Set(g, 4, 0, Direction.Left);  // nearest below
+            Set(g, 6, 0, Direction.Right); // further below
+            Assert.AreEqual(4 * Cols + 0, LevelSolver.FirstBlocker(g, Rows, Cols, 1, 0));
+
+            Set(g, 2, 3, Direction.Left);
+            Set(g, 2, 1, Direction.Up);
+            Assert.AreEqual(2 * Cols + 1, LevelSolver.FirstBlocker(g, Rows, Cols, 2, 3));
+        }
+
+        [Test]
+        public void FirstBlocker_ClearPath_IsMinusOne()
+        {
+            var g = Empty();
+            Set(g, 0, 2, Direction.Up);
+            Assert.AreEqual(-1, LevelSolver.FirstBlocker(g, Rows, Cols, 0, 2));
+        }
+
+        [Test]
         public void Right_ClearToEdge()
         {
             var g = Empty();

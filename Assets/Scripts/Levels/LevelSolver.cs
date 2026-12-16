@@ -29,25 +29,24 @@ namespace FerryPuzzle.Levels
     // Cells are indexed r * cols + c; r = 0 is the screen top, r = rows - 1 the screen bottom.
     public static class LevelSolver
     {
-        public static bool IsPathClear(Direction[] cells, int rows, int cols, int r, int c)
+        public static bool IsPathClear(Direction[] cells, int rows, int cols, int r, int c) =>
+            cells[r * cols + c] != Direction.None && FirstBlocker(cells, rows, cols, r, c) < 0;
+
+        // Index of the nearest occupied cell in the piece's exit path, or -1 if the path is clear.
+        public static int FirstBlocker(Direction[] cells, int rows, int cols, int r, int c)
         {
+            int dr = 0, dc = 0;
             switch (cells[r * cols + c])
             {
-                case Direction.Down:
-                    for (int i = r + 1; i < rows; i++) if (cells[i * cols + c] != Direction.None) return false;
-                    return true;
-                case Direction.Left:
-                    for (int j = c - 1; j >= 0; j--) if (cells[r * cols + j] != Direction.None) return false;
-                    return true;
-                case Direction.Up:
-                    for (int i = r - 1; i >= 0; i--) if (cells[i * cols + c] != Direction.None) return false;
-                    return true;
-                case Direction.Right:
-                    for (int j = c + 1; j < cols; j++) if (cells[r * cols + j] != Direction.None) return false;
-                    return true;
-                default:
-                    return false;
+                case Direction.Down: dr = 1; break;
+                case Direction.Up: dr = -1; break;
+                case Direction.Left: dc = -1; break;
+                case Direction.Right: dc = 1; break;
+                default: return -1;
             }
+            for (int i = r + dr, j = c + dc; i >= 0 && i < rows && j >= 0 && j < cols; i += dr, j += dc)
+                if (cells[i * cols + j] != Direction.None) return i * cols + j;
+            return -1;
         }
 
         // Leaving never blocks anyone, so removing every free passenger round by round is complete:

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using FerryPuzzle.Levels;
 using UnityEngine;
@@ -18,6 +19,7 @@ public class FerryGrid : MonoBehaviour
     GameObject[,] occupants;
     Direction[] cells; // mirror of occupants' directions, index r * Cols + c, for LevelSolver
     int occupiedCount;
+    public float delayTime;
 
     void Awake()
     {
@@ -57,6 +59,14 @@ public class FerryGrid : MonoBehaviour
 
     public bool IsPathClear(int r, int c) => InBounds(r, c) && LevelSolver.IsPathClear(cells, Rows, Cols, r, c);
 
+    // The nearest piece standing in (r, c)'s exit path, or null.
+    public GameObject FirstBlocker(int r, int c)
+    {
+        if (!InBounds(r, c)) return null;
+        int i = LevelSolver.FirstBlocker(cells, Rows, Cols, r, c);
+        return i < 0 ? null : occupants[i / Cols, i % Cols];
+    }
+
     public bool Place(GameObject passenger, int r, int c, Direction dir)
     {
         if (!IsFree(r, c) || dir == Direction.None) return false;
@@ -75,8 +85,17 @@ public class FerryGrid : MonoBehaviour
         if (p == null) return null;
         occupants[r, c] = null;
         cells[r * Cols + c] = Direction.None;
-        if (--occupiedCount == 0) OnCleared?.Invoke();
+        if (--occupiedCount == 0)
+        {
+            StartCoroutine(DelayedAction(delayTime));
+        }
         return p;
+    }
+
+    private IEnumerator DelayedAction(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        OnCleared?.Invoke();
     }
 
     void OnDrawGizmos()

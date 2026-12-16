@@ -1,3 +1,4 @@
+using System.Collections;
 using FerryPuzzle.Levels;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -16,6 +17,12 @@ public class Pipeline : MonoBehaviour
     private CinemachineImpulseSource impulse;
 
     public int layerIndex = 7;
+
+    public AudioClip blockedSfx;           // played when the tapped pipe cannot move
+    public Color flashColor = Color.red;
+    public float flashDuration = 0.2f;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    Coroutine flashing;
 
     private bool isMove;
 
@@ -44,7 +51,7 @@ public class Pipeline : MonoBehaviour
         Move();
     }
     
-    public void Init(FerryGrid grid, int r, int c, Direction dir)
+    public void Init(FerryGrid grid, int r, int c)
     {
         this.grid = grid;
         row = r;
@@ -66,12 +73,41 @@ public class Pipeline : MonoBehaviour
             isMove = true;
             gameObject.layer = layerIndex;
         }
-        else impulse.GenerateImpulse(); // blocked: shake camera (needs CinemachineImpulseListener on the CinemachineCamera)
+        else
+        {
+            //impulse.GenerateImpulse(); 
+            AudioManager.PlaySfx(blockedSfx);
+            GameManager.Instance.HealthControl();
+            UIManager.Instance.RemoveHeart();
+            Flash();
+            // var blocker = grid.FirstBlocker(row, col);
+            // if (blocker != null && blocker.TryGetComponent(out Pipeline p)) p.Flash();
+        }
 
     }
 
    
     
+    // Tints every renderer of this pipe once; a property block leaves the shared materials untouched.
+    public void Flash()
+    {
+        if (flashing != null) StopCoroutine(flashing);
+        flashing = StartCoroutine(FlashRoutine());
+    }
+
+    IEnumerator FlashRoutine()
+    {
+        UIManager.Instance.vignette.SetActive(true);
+        // var renderers = GetComponentsInChildren<Renderer>();
+        // var block = new MaterialPropertyBlock();
+        // block.SetColor(BaseColorId, flashColor);
+        // foreach (var r in renderers) r.SetPropertyBlock(block);
+         yield return new WaitForSeconds(flashDuration);
+       // foreach (var r in renderers) r.SetPropertyBlock(null);
+        UIManager.Instance.vignette.SetActive(false);
+        flashing = null;
+    }
+
     private void Move()
     {
         if (!isMove) return;
@@ -80,14 +116,6 @@ public class Pipeline : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Right"))
-        {
-            transform.Rotate(0f, 90, 0f, Space.World);
-        }
-        if (other.CompareTag("Left"))
-        {
-            transform.Rotate(0f, -90, 0f, Space.World);
-        }
         if (other.CompareTag("Destroy"))
         {
             Destroy(this.gameObject);
