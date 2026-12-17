@@ -28,9 +28,15 @@ public class GameManager : MonoBehaviour
 
     void ChechkPowers()
     {
-        foreach (var item in powersUps)
+        for (int i = 0; i < powersUps.Count; i++)
         {
-            if (item.unlockLevel <= LevelNumber) Destroy(item.destroyObject);
+            var item = powersUps[i];
+            if (item.unlockLevel > LevelNumber) continue;
+            // Point the tutorial hand at a power-up the player has not been introduced to yet (the lock sits
+            // on the button). UIManager remembers it in PlayerPrefs, so it shows until the first use, once.
+            if (item.destroyObject != null)
+                UIManager.Instance.PointAt((RectTransform)item.destroyObject.transform, "PowerUpIntro_" + i);
+            Destroy(item.destroyObject);
         }
     }
 

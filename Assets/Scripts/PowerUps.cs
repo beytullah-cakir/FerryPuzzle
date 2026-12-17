@@ -21,6 +21,9 @@ public class PowerUps : MonoBehaviour
     [Header("Crane")]
     public Crane craneRig;
     public AudioClip craneSfx;
+    public GameObject blackCanvas; // dims the screen behind the tutorial hand
+
+    const string CraneTutorialKey = "CraneTutorialDone"; // 1 once the player has used the crane
 
     [Header("Laser hint")]
     public Color hintColor = Color.green;
@@ -48,8 +51,26 @@ public class PowerUps : MonoBehaviour
         laser.enabled = false;
     }
 
-    public void SelectCrane() => Arm(Mode.Crane, crane);
-    public void SelectWrench() => Arm(Mode.Wrench, wrench);
+    public void SelectCrane()
+    {
+        Arm(Mode.Crane, crane);
+        // Show which kind of target to tap: the pointer jumps onto a random pipe until one is picked.
+        var pipe = Armed == Mode.Crane && grid != null ? grid.RandomOccupant() : null;
+        // Aim at the mesh's visual centre; the pipe's origin sits at its base.
+        var mesh = pipe != null ? pipe.GetComponentInChildren<Renderer>() : null;
+        if (pipe != null && PlayerPrefs.GetInt(CraneTutorialKey, 0) == 0)
+        {
+            UIManager.Instance.PointAtWorld(mesh != null ? mesh.bounds.center : pipe.transform.position);
+            if (blackCanvas != null) blackCanvas.SetActive(true);
+        }
+        else HideGuide();
+    }
+
+    public void SelectWrench()
+    {
+        Arm(Mode.Wrench, wrench);
+        HideGuide();
+    }
 
     void Arm(Mode mode, int usesLeft)
     {
@@ -59,6 +80,7 @@ public class PowerUps : MonoBehaviour
 
     public void UseHint()
     {
+        HideGuide();
         if (hint <= 0 || grid == null) return;
         var target = grid.FindClear();
         if (target == null || !target.TryGetComponent(out Pipeline p)) return;
@@ -72,6 +94,13 @@ public class PowerUps : MonoBehaviour
         Invoke(nameof(HideLaser), hintDuration);
     }
 
+    // Hides the tutorial hand and the dimming together.
+    void HideGuide()
+    {
+        UIManager.Instance.HidePointer();
+        if (blackCanvas != null) blackCanvas.SetActive(false);
+    }
+
     void HideLaser() => laser.enabled = false;
 
     // Returns true if the tap was used by an armed booster.
@@ -82,6 +111,7 @@ public class PowerUps : MonoBehaviour
             case Mode.Crane:
                 if (craneRig == null || !craneRig.Pick(p)) return true;
                 crane--;
+                PlayerPrefs.SetInt(CraneTutorialKey, 1);
                 AudioManager.PlaySfx(craneSfx);
                 break;
             case Mode.Wrench:
@@ -97,6 +127,7 @@ public class PowerUps : MonoBehaviour
                 return false;
         }
         Armed = Mode.None;
+        HideGuide();
         HideLaser(); // the hinted path may have changed
         return true;
     }

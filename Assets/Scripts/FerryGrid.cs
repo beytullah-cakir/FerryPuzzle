@@ -79,6 +79,14 @@ public class FerryGrid : MonoBehaviour
         return i < 0 ? null : occupants[i / Cols, i % Cols];
     }
 
+    // A random pipe still on the grid, or null.
+    public GameObject RandomOccupant()
+    {
+        var all = new List<GameObject>();
+        foreach (var o in occupants) if (o != null) all.Add(o);
+        return all.Count == 0 ? null : all[Random.Range(0, all.Count)];
+    }
+
     // World point one cell past the grid edge along (r, c)'s exit direction.
     public Vector3 ExitPoint(int r, int c)
     {
