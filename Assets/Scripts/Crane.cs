@@ -1,3 +1,5 @@
+// Boosters are switched off for now; remove this comment block to bring them back.
+/*
 using UnityEngine;
 
 // Crane booster rig. Pick(pipe): jumps to `height` above the pipe, lowers until its trigger touches
@@ -55,3 +57,4 @@ public class Crane : MonoBehaviour
         state = State.Raising;
     }
 }
+*/

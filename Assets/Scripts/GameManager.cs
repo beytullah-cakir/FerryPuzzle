@@ -19,26 +19,31 @@ public class GameManager : MonoBehaviour
     // Level shown to the player: 1 for level-1, 2 for level-2, ...
     public int LevelNumber => LevelLoader.CurrentLevel;
 
+    // Boosters are off: the list stays serialized so the scene keeps its lock links.
     public List<PowersUp> powersUps = new();
-    void Start()
+    void Awake()
     {
-        Instance = this;
-        ChechkPowers();
+        Instance = this; // UIManager.Start reads LevelNumber; Start order between scripts is not fixed
     }
 
-    void ChechkPowers()
+    void Start()
     {
-        for (int i = 0; i < powersUps.Count; i++)
-        {
-            var item = powersUps[i];
-            if (item.unlockLevel > LevelNumber) continue;
-            // Point the tutorial hand at a power-up the player has not been introduced to yet (the lock sits
-            // on the button). UIManager remembers it in PlayerPrefs, so it shows until the first use, once.
-            if (item.destroyObject != null)
-                UIManager.Instance.PointAt((RectTransform)item.destroyObject.transform, "PowerUpIntro_" + i);
-            Destroy(item.destroyObject);
-        }
+        // ChechkPowers();
     }
+
+    // void ChechkPowers()
+    // {
+    //     for (int i = 0; i < powersUps.Count; i++)
+    //     {
+    //         var item = powersUps[i];
+    //         if (item.unlockLevel > LevelNumber) continue;
+    //         // Point the tutorial hand at a power-up the player has not been introduced to yet (the lock sits
+    //         // on the button). UIManager remembers it in PlayerPrefs, so it shows until the first use, once.
+    //         if (item.destroyObject != null)
+    //             UIManager.Instance.PointAt((RectTransform)item.destroyObject.transform, "PowerUpIntro_" + i);
+    //         Destroy(item.destroyObject);
+    //     }
+    // }
 
     public void HealthControl()
     {
@@ -66,7 +71,8 @@ public class GameManager : MonoBehaviour
                 if (hit.collider.CompareTag(targetTag))
                 {
                     Pipeline pass = hit.collider.GetComponent<Pipeline>();
-                    if (PowerUps.Instance == null || !PowerUps.Instance.TryApply(pass)) pass.ChechForward();
+                    // if (PowerUps.Instance == null || !PowerUps.Instance.TryApply(pass)) pass.ChechForward();
+                    pass.ChechForward();
                 }
 
             }

@@ -1,3 +1,5 @@
+// Boosters are switched off for now; remove this comment block to bring them back.
+/*
 using UnityEngine;
 
 // Three boosters, wired to UI buttons in the Inspector:
@@ -132,3 +134,4 @@ public class PowerUps : MonoBehaviour
         return true;
     }
 }
+*/

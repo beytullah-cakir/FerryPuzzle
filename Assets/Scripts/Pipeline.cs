@@ -111,36 +111,37 @@ public class Pipeline : MonoBehaviour
         flashing = null;
     }
 
-    // Hint: tints every renderer for a while; a property block leaves the shared materials untouched.
-    public void Highlight(Color color, float duration) => StartCoroutine(HighlightRoutine(color, duration));
-
-    IEnumerator HighlightRoutine(Color color, float duration)
-    {
-        var renderers = GetComponentsInChildren<Renderer>();
-        var block = new MaterialPropertyBlock();
-        block.SetColor(BaseColorId, color);
-        foreach (var r in renderers) r.SetPropertyBlock(block);
-        yield return new WaitForSeconds(duration);
-        foreach (var r in renderers) if (r) r.SetPropertyBlock(null);
-    }
-
-    // Crane: leaves the grid at once, whatever is in front; the Crane rig carries it away.
-    public bool TakeFromGrid()
-    {
-        if (isMove || lifted || grid == null) return false;
-        lifted = true;
-        grid.Remove(row, col);
-        return true;
-    }
-
-    // Wrench: turns the pipe around, only if that keeps the level solvable.
-    public bool TurnAround()
-    {
-        if (isMove || lifted || grid == null || !grid.CanFlip(row, col)) return false;
-        grid.Flip(row, col);
-        transform.Rotate(0f, 180f, 0f, Space.World);
-        return true;
-    }
+    // Boosters are off for now.
+    // // Hint: tints every renderer for a while; a property block leaves the shared materials untouched.
+    // public void Highlight(Color color, float duration) => StartCoroutine(HighlightRoutine(color, duration));
+    //
+    // IEnumerator HighlightRoutine(Color color, float duration)
+    // {
+    //     var renderers = GetComponentsInChildren<Renderer>();
+    //     var block = new MaterialPropertyBlock();
+    //     block.SetColor(BaseColorId, color);
+    //     foreach (var r in renderers) r.SetPropertyBlock(block);
+    //     yield return new WaitForSeconds(duration);
+    //     foreach (var r in renderers) if (r) r.SetPropertyBlock(null);
+    // }
+    //
+    // // Crane: leaves the grid at once, whatever is in front; the Crane rig carries it away.
+    // public bool TakeFromGrid()
+    // {
+    //     if (isMove || lifted || grid == null) return false;
+    //     lifted = true;
+    //     grid.Remove(row, col);
+    //     return true;
+    // }
+    //
+    // // Wrench: turns the pipe around, only if that keeps the level solvable.
+    // public bool TurnAround()
+    // {
+    //     if (isMove || lifted || grid == null || !grid.CanFlip(row, col)) return false;
+    //     grid.Flip(row, col);
+    //     transform.Rotate(0f, 180f, 0f, Space.World);
+    //     return true;
+    // }
 
     private void Move()
     {

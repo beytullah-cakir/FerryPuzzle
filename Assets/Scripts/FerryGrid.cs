@@ -67,40 +67,41 @@ public class FerryGrid : MonoBehaviour
         return i < 0 ? null : occupants[i / Cols, i % Cols];
     }
 
-    // Wrench: only allowed when the turned piece leaves the level solvable.
-    public bool CanFlip(int r, int c) => InBounds(r, c) && LevelSolver.CanFlip(cells, Rows, Cols, r, c);
-
-    public void Flip(int r, int c) => cells[r * Cols + c] = LevelSolver.Opposite(cells[r * Cols + c]);
-
-    // Hint: a piece that can leave right now, or null.
-    public GameObject FindClear()
-    {
-        int i = LevelSolver.FindClear(cells, Rows, Cols);
-        return i < 0 ? null : occupants[i / Cols, i % Cols];
-    }
-
-    // A random pipe still on the grid, or null.
-    public GameObject RandomOccupant()
-    {
-        var all = new List<GameObject>();
-        foreach (var o in occupants) if (o != null) all.Add(o);
-        return all.Count == 0 ? null : all[Random.Range(0, all.Count)];
-    }
-
-    // World point one cell past the grid edge along (r, c)'s exit direction.
-    public Vector3 ExitPoint(int r, int c)
-    {
-        int dr = 0, dc = 0;
-        switch (cells[r * Cols + c])
-        {
-            case Direction.Down: dr = 1; break;
-            case Direction.Up: dr = -1; break;
-            case Direction.Left: dc = -1; break;
-            case Direction.Right: dc = 1; break;
-        }
-        while (InBounds(r + dr, c + dc)) { r += dr; c += dc; }
-        return CellCenter(r, c) + dr * CellStep(1, 0) + dc * CellStep(0, 1);
-    }
+    // Boosters are off for now.
+    // // Wrench: only allowed when the turned piece leaves the level solvable.
+    // public bool CanFlip(int r, int c) => InBounds(r, c) && LevelSolver.CanFlip(cells, Rows, Cols, r, c);
+    //
+    // public void Flip(int r, int c) => cells[r * Cols + c] = LevelSolver.Opposite(cells[r * Cols + c]);
+    //
+    // // Hint: a piece that can leave right now, or null.
+    // public GameObject FindClear()
+    // {
+    //     int i = LevelSolver.FindClear(cells, Rows, Cols);
+    //     return i < 0 ? null : occupants[i / Cols, i % Cols];
+    // }
+    //
+    // // A random pipe still on the grid, or null.
+    // public GameObject RandomOccupant()
+    // {
+    //     var all = new List<GameObject>();
+    //     foreach (var o in occupants) if (o != null) all.Add(o);
+    //     return all.Count == 0 ? null : all[Random.Range(0, all.Count)];
+    // }
+    //
+    // // World point one cell past the grid edge along (r, c)'s exit direction.
+    // public Vector3 ExitPoint(int r, int c)
+    // {
+    //     int dr = 0, dc = 0;
+    //     switch (cells[r * Cols + c])
+    //     {
+    //         case Direction.Down: dr = 1; break;
+    //         case Direction.Up: dr = -1; break;
+    //         case Direction.Left: dc = -1; break;
+    //         case Direction.Right: dc = 1; break;
+    //     }
+    //     while (InBounds(r + dr, c + dc)) { r += dr; c += dc; }
+    //     return CellCenter(r, c) + dr * CellStep(1, 0) + dc * CellStep(0, 1);
+    // }
 
     public bool Place(GameObject passenger, int r, int c, Direction dir)
     {
