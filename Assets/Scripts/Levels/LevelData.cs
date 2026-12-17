@@ -6,9 +6,9 @@ namespace FerryPuzzle.Levels
     [CreateAssetMenu(menuName = "FerryPuzzle/Level")]
     public class LevelData : ScriptableObject
     {
-        public int rows = 8;
-        public int cols = 4;
-        public Direction[] cells = new Direction[8 * 4];
+        public int rows = 6;
+        public int cols = 6;
+        public Direction[] cells = new Direction[6 * 6];
 
         public Direction Get(int r, int c) => cells[r * cols + c];
 

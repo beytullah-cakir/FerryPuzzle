@@ -30,7 +30,13 @@ namespace FerryPuzzle.Levels.Editor
                 System.Array.Resize(ref level.cells, level.rows * level.cols);
                 EditorUtility.SetDirty(level);
             }
-            if (level.cells == null || level.cells.Length != level.rows * level.cols) return;
+            if (level.cells == null || level.cells.Length != level.rows * level.cols)
+            {
+                // A fresh asset can start with a stale array length; fix it instead of hiding the grid.
+                Undo.RecordObject(level, "Fix Level Cells");
+                System.Array.Resize(ref level.cells, level.rows * level.cols);
+                EditorUtility.SetDirty(level);
+            }
 
             var result = LevelSolver.Solve(level.cells, level.rows, level.cols);
             DrawGrid(level, result);
