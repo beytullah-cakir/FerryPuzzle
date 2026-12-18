@@ -1,11 +1,14 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // One place to play sounds. Put it on a GameObject in the first scene (MainMenu); it survives scene loads.
 // Code:    AudioManager.PlaySfx(clip);  AudioManager.PlayMusic(clip);
 // Button:  OnClick > AudioManager > Sfx (AudioClip)
 public class AudioManager : MonoBehaviour
 {
-    public AudioClip startMusic; // optional, starts on load
+    public AudioClip startMusic; // background loop; starts on load, keeps playing across scenes
+    [SerializeField, Range(0f, 1f)] float musicVolume = 1f;
+    [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
 
     static AudioManager instance;
     AudioSource music;
@@ -22,8 +25,21 @@ public class AudioManager : MonoBehaviour
         music.playOnAwake = false;
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;
+        ApplyVolumes();
 
         if (startMusic != null) PlayMusic(startMusic);
+
+        // A Victory/Lose panel stops the music; the next scene brings it back.
+        SceneManager.sceneLoaded += (_, _) => ResumeMusic();
+    }
+
+    // Lets the Inspector sliders take effect while the game runs.
+    void OnValidate() => ApplyVolumes();
+
+    void ApplyVolumes()
+    {
+        if (music != null) music.volume = musicVolume;
+        if (sfx != null) sfx.volume = sfxVolume;
     }
 
     public static void PlaySfx(AudioClip clip, float volume = 1f)
@@ -42,6 +58,11 @@ public class AudioManager : MonoBehaviour
     public static void StopMusic()
     {
         if (instance != null) instance.music.Stop();
+    }
+
+    public static void ResumeMusic()
+    {
+        if (instance != null && instance.music.clip != null && !instance.music.isPlaying) instance.music.Play();
     }
 
     // For UI Button OnClick in the Inspector (it cannot call static methods).
