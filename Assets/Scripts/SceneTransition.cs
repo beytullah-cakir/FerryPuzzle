@@ -18,6 +18,9 @@ public class SceneTransition : MonoBehaviour
     Material material;
     bool busy;
 
+    const int LevelsPerAd = 3; // a midgame ad on every 3rd Next Level / Try Again
+    static int levelTransitions; // resets each time the game starts
+
     public static void Load(int buildIndex)
     {
         if (instance == null) instance = Create();
@@ -60,7 +63,7 @@ public class SceneTransition : MonoBehaviour
 
         // Reloading the level scene means Next Level or Try Again: the one place a midgame ad fits.
         // Menu navigation never shows one (CrazyGames rule).
-        if (buildIndex == SceneManager.GetActiveScene().buildIndex)
+        if (buildIndex == SceneManager.GetActiveScene().buildIndex && ++levelTransitions % LevelsPerAd == 0)
         {
             bool adDone = false;
             CrazyGamesBridge.Midgame(() => adDone = true);
