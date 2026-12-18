@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,6 +9,7 @@ public class ButtonPunch : MonoBehaviour
     const float Duration = 0.15f;
 
     Vector3 _baseScale;
+    float _time = -1f; // seconds into the punch, or -1 when idle
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Hook() => SceneManager.sceneLoaded += (_, _) =>
@@ -21,29 +21,31 @@ public class ButtonPunch : MonoBehaviour
 
     void Start()
     {
-        _baseScale = transform.localScale;
         GetComponent<Button>().onClick.AddListener(() =>
         {
             if (!isActiveAndEnabled) return;
-            StopAllCoroutines();
-            StartCoroutine(Punch());
+            if (_time < 0f) _baseScale = transform.localScale; // not mid-punch: this is the resting scale
+            _time = 0f;
         });
     }
 
-    IEnumerator Punch()
+    // LateUpdate runs after Animators, so a panel animation that keys the scale cannot overwrite the punch.
+    void LateUpdate()
     {
+        if (_time < 0f) return;
         // Unscaled time: buttons must still animate while the game is paused.
-        for (float t = 0; t < Duration; t += Time.unscaledDeltaTime)
-        {
-            var dip = Mathf.Sin(t / Duration * Mathf.PI);
-            transform.localScale = _baseScale * Mathf.Lerp(1f, PressedScale, dip);
-            yield return null;
-        }
-        transform.localScale = _baseScale;
+        _time += Time.unscaledDeltaTime;
+        if (_time >= Duration) { Rest(); return; }
+        var dip = Mathf.Sin(_time / Duration * Mathf.PI);
+        transform.localScale = _baseScale * Mathf.Lerp(1f, PressedScale, dip);
     }
 
-    void OnDisable()
+    void Rest()
     {
-        if (_baseScale != Vector3.zero) transform.localScale = _baseScale;
+        if (_time < 0f) return;
+        transform.localScale = _baseScale;
+        _time = -1f;
     }
+
+    void OnDisable() => Rest();
 }
