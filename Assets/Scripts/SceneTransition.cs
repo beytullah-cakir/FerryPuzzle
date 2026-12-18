@@ -56,7 +56,16 @@ public class SceneTransition : MonoBehaviour
     IEnumerator Run(int buildIndex)
     {
         busy = true;
-        overlay.enabled = true;
+        overlay.enabled = true; // also blocks taps while an ad plays
+
+        // Reloading the level scene means Next Level or Try Again: the one place a midgame ad fits.
+        // Menu navigation never shows one (CrazyGames rule).
+        if (buildIndex == SceneManager.GetActiveScene().buildIndex)
+        {
+            bool adDone = false;
+            CrazyGamesBridge.Midgame(() => adDone = true);
+            yield return new WaitUntil(() => adDone);
+        }
 
         yield return Animate(1f, 0f);
         yield return SceneManager.LoadSceneAsync(buildIndex);

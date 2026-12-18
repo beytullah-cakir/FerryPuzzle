@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     public float maxDistance = 100f;
 
     public GameObject gameOverUI;
+    public AudioClip tapSfx; // plays whenever a pipe is tapped
 
     [SerializeField] private int health = 3;
 
@@ -51,6 +52,7 @@ public class GameManager : MonoBehaviour
         if (health <= 0)
         {
             gameOverUI.SetActive(true);
+            CrazyGamesBridge.GameplayStop();
         }
 
     }
@@ -70,6 +72,7 @@ public class GameManager : MonoBehaviour
             {
                 if (hit.collider.CompareTag(targetTag))
                 {
+                    AudioManager.PlaySfx(tapSfx);
                     Pipeline pass = hit.collider.GetComponent<Pipeline>();
                     // if (PowerUps.Instance == null || !PowerUps.Instance.TryApply(pass)) pass.ChechForward();
                     pass.ChechForward();

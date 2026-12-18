@@ -10,12 +10,17 @@ public class LevelLoader : MonoBehaviour
     public Pipeline[] pipelinePrefabs; // each row gets one of these, picked at random per level
     public FerryGrid grid;
 
-    static int current; // survives scene reloads, starts at 0 each time the game starts
+    static int current; // survives scene reloads; Boot loads the saved value when the game starts
+
+    const string LevelKey = "level"; // 0-based index of the level to play next
 
     public static int CurrentLevel => current + 1; // 1-based, for the UI
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetOnGameStart() => current = 0; // also when Enter Play Mode skips domain reload
+
+    // Boot calls this once the CrazyGames SDK is ready, so the save comes from its Data module.
+    public static void LoadProgress() => current = Mathf.Max(0, CrazyGamesBridge.GetInt(LevelKey, 0));
 
     bool completed;
 
@@ -26,6 +31,8 @@ public class LevelLoader : MonoBehaviour
         if (completed) return; // once per level, even if NextLevel is also pressed
         completed = true;
         current = (current + 1) % levels.Length;
+        CrazyGamesBridge.SetInt(LevelKey, current);
+        CrazyGamesBridge.GameplayStop();
     }
 
     // For the "next level" button: reloads this scene with the next layout.
@@ -56,6 +63,7 @@ public class LevelLoader : MonoBehaviour
             return;
         }
         grid.OnCleared.AddListener(CompleteLevel);
+        current %= levels.Length; // a save from a build with more levels
         var level = levels[current];
         if (!level)
         {
@@ -101,5 +109,6 @@ public class LevelLoader : MonoBehaviour
                 p.Init(grid, r, c);
             }
         }
+        CrazyGamesBridge.GameplayStart();
     }
 }

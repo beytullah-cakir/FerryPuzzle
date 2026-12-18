@@ -580,6 +580,7 @@ RectTransform:
   - {fileID: 585198330}
   - {fileID: 1497767353}
   - {fileID: 930531308}
+  - {fileID: 1622118141}
   - {fileID: 431996760}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -758,7 +759,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -1521,6 +1522,9 @@ GameObject:
   - component: {fileID: 371909494}
   - component: {fileID: 371909496}
   - component: {fileID: 371909495}
+  - component: {fileID: 371909499}
+  - component: {fileID: 371909498}
+  - component: {fileID: 371909497}
   m_Layer: 5
   m_Name: Main
   m_TagString: Untagged
@@ -1647,6 +1651,86 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 371909493}
   m_CullTransparentMesh: 1
+--- !u!114 &371909497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371909493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98495ef5348eba044999d61d5e6dae6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneTransition
+--- !u!114 &371909498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371909493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 576dd69c5e25ea04cb53ae6fa8951338, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonPunch
+--- !u!114 &371909499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371909493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 371909495}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 371909497}
+        m_TargetAssemblyTypeName: SceneTransition, Assembly-CSharp
+        m_MethodName: LoadScene
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &422650520
 GameObject:
   m_ObjectHideFlags: 0
@@ -2683,17 +2767,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 576dd69c5e25ea04cb53ae6fa8951338, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonPunch
---- !u!114 &741410401 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5995709352154819636, guid: de91f4da967e6c34685fc3bcf04825cc, type: 3}
-  m_PrefabInstance: {fileID: 1335226166}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aaaad45077e0c474d82cf4c7025e5c75, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Crane
 --- !u!1 &744239271
 GameObject:
   m_ObjectHideFlags: 0
@@ -2707,6 +2780,7 @@ GameObject:
   - component: {fileID: 744239273}
   - component: {fileID: 744239275}
   - component: {fileID: 744239276}
+  - component: {fileID: 744239277}
   m_Layer: 5
   m_Name: Main
   m_TagString: Untagged
@@ -2884,7 +2958,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 1
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -2901,6 +2975,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98495ef5348eba044999d61d5e6dae6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransition
+--- !u!114 &744239277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 744239271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 576dd69c5e25ea04cb53ae6fa8951338, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonPunch
 --- !u!1 &771792543
 GameObject:
   m_ObjectHideFlags: 0
@@ -3330,6 +3416,7 @@ GameObject:
   - component: {fileID: 930531309}
   - component: {fileID: 930531311}
   - component: {fileID: 930531312}
+  - component: {fileID: 930531313}
   m_Layer: 5
   m_Name: Victory
   m_TagString: Untagged
@@ -3354,7 +3441,6 @@ RectTransform:
   - {fileID: 422650521}
   - {fileID: 744239272}
   - {fileID: 137066330}
-  - {fileID: 1622118141}
   m_Father: {fileID: 88963146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3413,7 +3499,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 3887a72a92d86eb4a839bed64ee1c431, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -3519,6 +3605,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &930531313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930531307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e46a55bde28822242a76f9c46bb6845e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StopMusicOnEnable
 --- !u!1 &957533204
 GameObject:
   m_ObjectHideFlags: 0
@@ -4807,7 +4905,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -5276,6 +5374,7 @@ GameObject:
   - component: {fileID: 1622118144}
   - component: {fileID: 1622118143}
   - component: {fileID: 1622118142}
+  - component: {fileID: 1622118146}
   m_Layer: 5
   m_Name: Lose
   m_TagString: Untagged
@@ -5298,7 +5397,7 @@ RectTransform:
   - {fileID: 206582220}
   - {fileID: 371909494}
   - {fileID: 1406057919}
-  m_Father: {fileID: 930531308}
+  m_Father: {fileID: 88963146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -5340,7 +5439,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2da6a58fec50d8d4580898814b2e69de, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -5462,6 +5561,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1622118140}
   m_CullTransparentMesh: 1
+--- !u!114 &1622118146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622118140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e46a55bde28822242a76f9c46bb6845e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StopMusicOnEnable
 --- !u!1 &1651005127
 GameObject:
   m_ObjectHideFlags: 0
@@ -6283,20 +6394,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9759d4cec58a5914b87ce564720b6642, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PowerUps
-  grid: {fileID: 1039730572}
-  crane: 3
-  hint: 5
-  wrench: 2
-  craneRig: {fileID: 741410401}
-  craneSfx: {fileID: 0}
-  blackCanvas: {fileID: 957533204}
-  hintColor: {r: 0, g: 1, b: 0, a: 1}
-  hintDuration: 2
-  laserMaterial: {fileID: 0}
-  laserWidth: 0.05
-  hintSfx: {fileID: 0}
-  wrenchSfx: {fileID: 0}
-  refusedSfx: {fileID: 0}
 --- !u!4 &2078551502
 Transform:
   m_ObjectHideFlags: 0
@@ -6675,6 +6772,10 @@ PrefabInstance:
     - target: {fileID: 4108996780040613769, guid: 05ed1e2532a8a5e42b5e570087e74226, type: 3}
       propertyPath: m_Name
       value: GameManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 4902270786375882081, guid: 05ed1e2532a8a5e42b5e570087e74226, type: 3}
+      propertyPath: tapSfx
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4902270786375882081, guid: 05ed1e2532a8a5e42b5e570087e74226, type: 3}
       propertyPath: targetTag
